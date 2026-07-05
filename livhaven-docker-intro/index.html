@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Docker for IT Teams — Rock Agile for LivHaven</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.0.4/dist/reset.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.0.4/dist/reveal.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --red: #EF423C;
+      --black: #0A0A0A;
+      --near-black: #141414;
+      --card-bg: #161616;
+      --card-bg-alt: #1C1C1C;
+      --mid-gray: #6B6B6B;
+      --light-gray: #A1A1A1;
+      --off-white: #F4F4EF;
+      --white: #FFFFFF;
+    }
+
+    .reveal {
+      font-family: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      font-weight: 400;
+    }
+    .reveal h1, .reveal h2, .reveal h3, .reveal p, .reveal ul, .reveal ol, .reveal dl {
+      text-transform: none;
+      letter-spacing: 0;
+    }
+    .reveal section { text-align: left; height: 100%; }
+    .reveal pre { box-shadow: none; background: transparent; margin: 0; width: auto; }
+
+    .mono { font-family: 'JetBrains Mono', 'SF Mono', Menlo, monospace; }
+
+    /* shared slide canvas */
+    .v-slide {
+      position: relative;
+      width: 1280px;
+      height: 720px;
+      overflow: hidden;
+      background: var(--black);
+      color: var(--white);
+    }
+    .v-slide.grid::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1px);
+      background-size: 28px 28px;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .v-slide .content { position: absolute; z-index: 2; }
+
+    /* decorative glyphs */
+    .v-slide .whale { position: absolute; opacity: 0.10; pointer-events: none; z-index: 1; }
+    .v-slide .whale.tr { top: 32px; right: 64px; width: 220px; }
+    .v-slide .whale.br { bottom: 32px; right: 56px; width: 220px; }
+    .v-slide .whale.bl { bottom: 32px; left: 56px; width: 200px; }
+    .v-slide .whale.big-tr { top: -20px; right: -20px; width: 480px; opacity: 0.07; }
+
+    .v-slide .stack { position: absolute; opacity: 0.18; pointer-events: none; z-index: 1; }
+    .v-slide .stack.br { bottom: 56px; right: 64px; width: 260px; }
+
+    /* title */
+    .v-title .content { top: 50%; left: 96px; right: 96px; transform: translateY(-50%); max-width: 1080px; }
+    .v-title .kicker { font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--red); letter-spacing: 0.18em; text-transform: uppercase; margin: 0 0 28px; }
+    .v-title h1 { font-size: 88px; font-weight: 700; line-height: 1.02; letter-spacing: -0.03em; margin: 0 0 36px; color: var(--white); }
+    .v-title .meta { font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--light-gray); letter-spacing: 0.05em; }
+    .v-title .meta .sep { color: var(--mid-gray); margin: 0 12px; }
+
+    /* section divider */
+    .v-section .content { top: 96px; left: 96px; right: 96px; bottom: 96px; }
+    .v-section .num { font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--red); letter-spacing: 0.18em; text-transform: uppercase; margin: 0 0 32px; }
+    .v-section h2 { font-size: 96px; font-weight: 700; line-height: 1; letter-spacing: -0.035em; color: var(--white); margin: 0; max-width: 1080px; }
+    .v-section .footer { position: absolute; bottom: 0; left: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--mid-gray); letter-spacing: 0.05em; }
+
+    /* content / label-value */
+    .v-content .content { top: 96px; left: 96px; right: 96px; bottom: 64px; }
+    .v-content .label { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--red); letter-spacing: 0.18em; text-transform: uppercase; margin: 0 0 24px; }
+    .v-content h2 { font-size: 56px; font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; color: var(--white); margin: 0 0 48px; max-width: 1000px; }
+    .v-content h2.smaller { font-size: 44px; margin-bottom: 36px; }
+    .v-content .grid-rows { display: grid; grid-template-columns: 240px 1fr; row-gap: 28px; column-gap: 48px; max-width: 1080px; }
+    .v-content .grid-rows dt { font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--mid-gray); letter-spacing: 0.06em; text-transform: uppercase; padding-top: 4px; }
+    .v-content .grid-rows dd { font-size: 22px; color: var(--white); margin: 0; line-height: 1.45; }
+    .v-content p.body { font-size: 24px; color: var(--white); line-height: 1.5; max-width: 1000px; margin: 0 0 22px; }
+    .v-content p.body.secondary { color: var(--light-gray); font-size: 22px; }
+
+    /* list */
+    .v-list .content { top: 96px; left: 96px; right: 96px; bottom: 64px; }
+    .v-list .label { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--red); letter-spacing: 0.18em; text-transform: uppercase; margin: 0 0 24px; }
+    .v-list h2 { font-size: 52px; font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; color: var(--white); margin: 0 0 48px; }
+    .v-list ol { list-style: none; counter-reset: vlist; padding: 0; margin: 0; }
+    .v-list ol li { counter-increment: vlist; position: relative; padding: 0 0 0 80px; margin-bottom: 24px; font-size: 22px; color: var(--white); line-height: 1.45; }
+    .v-list ol li::before { content: counter(vlist, decimal-leading-zero); position: absolute; left: 0; top: 4px; font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--red); letter-spacing: 0.08em; }
+
+    /* big statement / quote */
+    .v-quote .content { top: 50%; left: 96px; right: 96px; transform: translateY(-50%); }
+    .v-quote .label { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--red); letter-spacing: 0.18em; text-transform: uppercase; margin: 0 0 28px; }
+    .v-quote h2 { font-size: 64px; font-weight: 500; line-height: 1.15; letter-spacing: -0.02em; color: var(--white); margin: 0 0 36px; max-width: 1080px; }
+    .v-quote .attr { font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--light-gray); letter-spacing: 0.06em; }
+
+    /* code */
+    .v-code .content { top: 56px; left: 96px; right: 96px; bottom: 56px; }
+    .v-code .label { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--red); letter-spacing: 0.18em; text-transform: uppercase; margin: 0 0 16px; }
+    .v-code h2 { font-size: 32px; font-weight: 500; line-height: 1.15; letter-spacing: -0.01em; color: var(--white); margin: 0 0 24px; max-width: 1080px; }
+    .v-code .codeblock { background: var(--near-black); border-left: 2px solid var(--red); padding: 24px 28px; font-family: 'JetBrains Mono', monospace; font-size: 16px; line-height: 1.55; color: var(--white); white-space: pre; overflow: hidden; }
+    .v-code .codeblock.smaller { font-size: 14px; line-height: 1.5; padding: 22px 26px; }
+    .v-code .codeblock .c { color: var(--mid-gray); }
+    .v-code .codeblock .k { color: var(--red); }
+    .v-code .codeblock .d { color: var(--light-gray); }
+    .v-code .codeblock .hl { display: block; background: rgba(239, 66, 60, 0.16); box-shadow: inset 3px 0 0 0 var(--red); padding-left: 12px; margin-left: -28px; padding-right: 28px; margin-right: -28px; }
+    .v-code .caption { margin-top: 20px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--mid-gray); letter-spacing: 0.05em; }
+    .v-code .callout { margin-top: 14px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--red); letter-spacing: 0.04em; }
+
+    /* side-by-side code (for dev vs prod) */
+    .v-code-pair .content { top: 56px; left: 64px; right: 64px; bottom: 56px; }
+    .v-code-pair .label { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--red); letter-spacing: 0.18em; text-transform: uppercase; margin: 0 0 14px; }
+    .v-code-pair h2 { font-size: 30px; font-weight: 500; line-height: 1.15; letter-spacing: -0.01em; color: var(--white); margin: 0 0 24px; max-width: 1080px; }
+    .v-code-pair .pair-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+    .v-code-pair .pair-col .col-kicker { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--mid-gray); letter-spacing: 0.18em; text-transform: uppercase; margin: 0 0 10px; }
+    .v-code-pair .pair-col.featured .col-kicker { color: var(--red); }
+    .v-code-pair .pair-col .col-title { font-size: 18px; font-weight: 600; color: var(--white); margin: 0 0 14px; }
+    .v-code-pair .pair-col .codeblock { background: var(--near-black); padding: 18px 20px; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.55; color: var(--white); white-space: pre; overflow: hidden; border-left: 2px solid var(--mid-gray); }
+    .v-code-pair .pair-col.featured .codeblock { border-left-color: var(--red); }
+    .v-code-pair .pair-col .codeblock .c { color: var(--mid-gray); }
+    .v-code-pair .pair-col .codeblock .k { color: var(--red); }
+    .v-code-pair .pair-col .codeblock .d { color: var(--light-gray); }
+    .v-code-pair .pair-col .col-note { margin-top: 12px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--mid-gray); letter-spacing: 0.04em; }
+    .v-code-pair .pair-col.featured .col-note { color: var(--red); }
+
+    /* column cards */
+    .v-cards .content { top: 96px; left: 96px; right: 96px; bottom: 64px; }
+    .v-cards .label { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--red); letter-spacing: 0.18em; text-transform: uppercase; margin: 0 0 16px; }
+    .v-cards h2 { font-size: 36px; font-weight: 600; line-height: 1.15; letter-spacing: -0.015em; color: var(--white); margin: 0 0 36px; max-width: 1000px; }
+    .v-cards .row { display: grid; gap: 40px; }
+    .v-cards .row.cols-4 { grid-template-columns: repeat(4, 1fr); }
+    .v-cards .row.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .v-cards .row.cols-2 { grid-template-columns: repeat(2, 1fr); }
+    .v-cards .card { background: var(--card-bg); padding: 24px 22px; min-height: 360px; position: relative; display: flex; flex-direction: column; }
+    .v-cards .card.plain { background: transparent; padding: 0 12px 0 0; min-height: 0; }
+    .v-cards .card.featured { background: var(--card-bg-alt); box-shadow: inset 0 3px 0 0 var(--red); }
+    .v-cards .card .card-kicker { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--red); letter-spacing: 0.16em; text-transform: uppercase; margin: 0 0 12px; }
+    .v-cards .card.plain .card-kicker { color: var(--red); }
+    .v-cards .card .card-title { font-size: 22px; font-weight: 600; color: var(--white); margin: 0 0 16px; letter-spacing: -0.01em; }
+    .v-cards .card pre { font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1.5; color: var(--white); white-space: pre; margin: 0 0 16px; flex: 1; }
+    .v-cards .card pre .c { color: var(--mid-gray); }
+    .v-cards .card pre .k { color: var(--red); }
+    .v-cards .card .card-footer { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--light-gray); letter-spacing: 0.04em; border-top: 1px solid var(--mid-gray); padding-top: 10px; margin-top: auto; }
+    .v-cards .card.plain .card-footer { border-top-color: var(--mid-gray); }
+    .v-cards .card .card-body { font-size: 14px; line-height: 1.55; color: var(--white); margin: 0 0 16px; flex: 1; }
+    .v-cards .card .card-body.bigger { font-size: 16px; }
+    .v-cards .footer-note { margin-top: 28px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--mid-gray); letter-spacing: 0.05em; }
+
+    /* file length visual */
+    .v-wall .content { top: 56px; left: 96px; right: 96px; bottom: 56px; }
+    .v-wall .label { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--red); letter-spacing: 0.18em; text-transform: uppercase; margin: 0 0 16px; }
+    .v-wall h2 { font-size: 36px; font-weight: 500; line-height: 1.15; color: var(--white); margin: 0 0 20px; max-width: 1080px; }
+    .v-wall .wall-grid { display: grid; grid-template-columns: 1fr 1fr 1fr 200px; gap: 16px; align-items: stretch; }
+    .v-wall .wall-block { background: var(--near-black); border-left: 2px solid var(--red); padding: 10px 12px; font-family: 'JetBrains Mono', monospace; font-size: 7px; line-height: 1.45; color: var(--white); white-space: pre; overflow: hidden; max-height: 600px; }
+    .v-wall .wall-stat { display: flex; flex-direction: column; justify-content: center; }
+    .v-wall .wall-stat .number { font-size: 124px; font-weight: 700; color: var(--white); line-height: 0.9; letter-spacing: -0.04em; margin: 0 0 8px; }
+    .v-wall .wall-stat .unit { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--red); letter-spacing: 0.18em; text-transform: uppercase; margin: 0 0 18px; }
+    .v-wall .wall-stat .caption { font-size: 14px; color: var(--light-gray); line-height: 1.45; }
+
+    /* closing */
+    .v-closing .content { top: 45%; left: 96px; right: 96px; transform: translateY(-50%); max-width: 1080px; }
+    .v-closing .label { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--red); letter-spacing: 0.18em; text-transform: uppercase; margin: 0 0 28px; }
+    .v-closing h1 { font-size: 72px; font-weight: 700; line-height: 1.05; letter-spacing: -0.025em; color: var(--white); margin: 0 0 32px; }
+    .v-closing p { font-size: 22px; color: var(--light-gray); line-height: 1.5; max-width: 900px; margin: 0; }
+    .v-closing .brand-footer {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      bottom: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 2;
+    }
+    .v-closing .brand-footer .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+    .v-closing .brand-footer .logo {
+      height: 36px;
+      display: block;
+    }
+    .v-closing .brand-footer .brand-meta {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--mid-gray);
+      letter-spacing: 0.06em;
+    }
+    .v-closing .brand-footer .url {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      color: var(--red);
+      letter-spacing: 0.05em;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SVG SYMBOL LIBRARY -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="whale" viewBox="0 0 200 120">
+        <g fill="#FFFFFF">
+          <rect x="40" y="22" width="22" height="14"/>
+          <rect x="64" y="22" width="22" height="14"/>
+          <rect x="88" y="22" width="22" height="14"/>
+          <rect x="40" y="38" width="22" height="14"/>
+          <rect x="64" y="38" width="22" height="14"/>
+          <rect x="88" y="38" width="22" height="14"/>
+          <rect x="112" y="38" width="22" height="14"/>
+          <rect x="64" y="54" width="22" height="14"/>
+          <rect x="88" y="54" width="22" height="14"/>
+          <path d="M 18 78 Q 18 70 26 70 L 150 70 Q 168 70 175 82 L 184 82 Q 188 82 188 86 L 188 92 Q 188 96 184 96 L 30 96 Q 18 96 18 84 Z"/>
+          <path d="M 12 76 Q 6 70 2 76 Q 6 82 12 80 Z"/>
+          <circle cx="42" cy="64" r="2.5"/>
+        </g>
+      </symbol>
+      <symbol id="stack" viewBox="0 0 200 120">
+        <g fill="none" stroke="#FFFFFF" stroke-width="3">
+          <rect x="20" y="20" width="160" height="28"/>
+          <rect x="20" y="54" width="160" height="28"/>
+          <rect x="20" y="88" width="160" height="28"/>
+        </g>
+        <g fill="#FFFFFF">
+          <circle cx="36" cy="34" r="3"/>
+          <circle cx="36" cy="68" r="3"/>
+          <circle cx="36" cy="102" r="3"/>
+        </g>
+      </symbol>
+    </defs>
+  </svg>
+
+  <div class="reveal">
+    <div class="slides">
+
+      <!-- 1. TITLE -->
+      <section>
+        <div class="v-slide v-title grid">
+          <svg class="whale br"><use href="#whale"/></svg>
+          <div class="content">
+            <p class="kicker">An introduction for the LivHaven IT team</p>
+            <h1>Docker,<br>without the hype.</h1>
+            <p class="meta"><span>John Epperson</span><span class="sep">/</span><span>Rock Agile</span><span class="sep">/</span><span>June 25, 2026</span></p>
+          </div>
+        </div>
+        <aside class="notes">
+          Open warm. "I know most of you have heard about Docker for years. This isn't a pitch and it isn't a lecture. It's an honest look at what it actually is, what it does for a team that runs infrastructure, and the parts that get oversold."
+        </aside>
+      </section>
+
+      <!-- 2. ABOUT JOHN (column cards) -->
+      <section>
+        <div class="v-slide v-cards">
+          <div class="content">
+            <p class="label">A quick "why listen to me"</p>
+            <h2>I'm talking to you from the same side of the desk.</h2>
+            <div class="row cols-3">
+              <div class="card">
+                <p class="card-kicker">First job</p>
+                <p class="card-title">Help desk → developer</p>
+                <p class="card-body">Started in IT support and moved into development on the Rails application I was supporting. Eventually managed the seven-person office for a year and a half. The IT-to-developer pipeline was the road in for me.</p>
+                <p class="card-footer">DVAuction · 2007-2012</p>
+              </div>
+              <div class="card">
+                <p class="card-kicker">Then</p>
+                <p class="card-title">Whole-stack work, before the names existed</p>
+                <p class="card-body">Networking, server admin, frontend, backend, database. Inspired by infrastructure work at Cisco, built Shiplane independently as a Docker-based deployment tool - brought it into N2 and kept developing it. "Full-stack" and "DevOps" came later; the work was the same.</p>
+                <p class="card-footer">Cisco · N2 Publishing · 2014-2020</p>
+              </div>
+              <div class="card featured">
+                <p class="card-kicker">Now</p>
+                <p class="card-title">Hands-on across the whole stack</p>
+                <p class="card-body">Full-stack work at Nasdaq Private Market - and helped scale their Docker infrastructure while I was there. Rebuilt the Smart Manual deploy you all benefit from. Currently Principal at Rock Agile.</p>
+                <p class="card-footer">Rock Agile · 2020-present</p>
+              </div>
+            </div>
+            <p class="footer-note">DevOps was always a natural fit for me - my IT work has always been motivated by the application it runs. That's what "DevOps" originally meant, before it got a label.</p>
+          </div>
+        </div>
+        <aside class="notes">
+          Don't read this aloud - let the audience scan. The footer-note is the part to land verbally: "DevOps was always a natural fit for me - my IT work has always been motivated by the application it runs. That's what 'DevOps' originally meant, before it got a label." That's the bridge. You're an IT person who went into development and kept doing infrastructure the whole way through. "One of them" - established without saying it.
+        </aside>
+      </section>
+
+      <!-- 3. EXPERT BACKUP -->
+      <section>
+        <div class="v-slide v-content">
+          <div class="content">
+            <p class="label">And when questions go past my depth</p>
+            <h2>I have someone to call.</h2>
+            <p class="body">Rock Agile has expertise on hand for the kinds of questions I haven't lived in. Networking failures at scale - DNS, NIC behavior, CDN and edge caching weirdness, all the edge cases that only show up under load. Hardware failure modes. The kind of work that involves diagnosing somebody else's infrastructure from the outside.</p>
+            <p class="body secondary">Background: years inside Amazon Web Services and Rackspace, taking care of other people's infrastructure - diagnosing it, fixing it, advising on it. You're not getting one person's experience. You're getting one person plus a sanity-check line into the deeper end of the pool.</p>
+          </div>
+        </div>
+        <aside class="notes">
+          This slide does two things: extends the credible expertise pool, and shows John knows his own limits. That posture is much more convincing than "I know everything." Don't oversell - the framing is "when questions get past my depth." Honest. Don't name your friend; "expertise on hand" is the right framing.
+        </aside>
+      </section>
+
+      <!-- 4. SECTION 01 -->
+      <section>
+        <div class="v-slide v-section grid">
+          <div class="content">
+            <p class="num">01 / Setup</p>
+            <h2>Why we're<br>even talking<br>about this.</h2>
+            <p class="footer">rockagile.io</p>
+          </div>
+        </div>
+        <aside class="notes">
+          Brief framing. Why is your team being asked to look at this now? The rest of the industry standardized on it, which affects tooling and hiring. And some of the day-to-day friction your team probably feels is exactly what it's designed to address.
+        </aside>
+      </section>
+
+      <!-- 5. What this isn't -->
+      <section>
+        <div class="v-slide v-content">
+          <div class="content">
+            <p class="label">Ground rules</p>
+            <h2>What this talk isn't.</h2>
+            <dl class="grid-rows">
+              <dt>Not a sales pitch</dt>
+              <dd>If Docker isn't the right call for what you're running, the right answer is "don't bother." This talk should help you decide that.</dd>
+              <dt>Not a deep dive</dt>
+              <dd>You don't need to be DevOps engineers by the end of this. The goal is enough understanding to make a decision.</dd>
+              <dt>Not a critique</dt>
+              <dd>Whatever you're running today is running today. That's worth a lot. Nothing here implies you've been doing it wrong.</dd>
+            </dl>
+          </div>
+        </div>
+        <aside class="notes">
+          This slide does heavy lifting on tone. Removing the "this is a pitch" and "this is a critique" framings buys credibility. Land each one slowly. Pause after the third.
+        </aside>
+      </section>
+
+      <!-- 6. What you probably already know -->
+      <section>
+        <div class="v-slide v-content">
+          <div class="content">
+            <p class="label">Starting point</p>
+            <h2>What you probably already know.</h2>
+            <p class="body">Docker exists. It's a "container" thing. Every modern infrastructure conversation seems to assume it. It's been on the radar for years.</p>
+            <p class="body secondary">None of that's wrong. It just doesn't tell you what it actually does on a Tuesday morning.</p>
+          </div>
+        </div>
+        <aside class="notes">
+          Acknowledge the room's likely starting point without condescension. The "Tuesday morning" line is the pivot. If anyone volunteers a take on Docker here, lean into it.
+        </aside>
+      </section>
+
+      <!-- 7. How we'll frame this -->
+      <section>
+        <div class="v-slide v-content">
+          <div class="content">
+            <p class="label">How we'll frame this</p>
+            <h2>We'll compare Docker to the things you know.</h2>
+            <dl class="grid-rows">
+              <dt>Virtual machines</dt>
+              <dd>The closest direct comparison. Same idea, finer-grained unit.</dd>
+              <dt>Bare metal / blades</dt>
+              <dd>Hardware-coupled application hosting, the model containers were partly invented to soften.</dd>
+              <dt>Chef / Puppet / Ansible</dt>
+              <dd>Config-management tools that came before containers. The closest peer in the "describe your server as code" lineage. We'll talk about where Docker picks up where they leave off.</dd>
+            </dl>
+          </div>
+        </div>
+        <aside class="notes">
+          Frame the comparison set explicitly. They probably use some combination of these. Treating Docker as "the next step in the same conversation" rather than "a whole new world" reduces friction. The Chef/Puppet/Ansible comparison is the most important one - that's the actual lineage Docker sits in.
+        </aside>
+      </section>
+
+      <!-- 8. SECTION 02 -->
+      <section>
+        <div class="v-slide v-section grid">
+          <div class="content">
+            <p class="num">02 / Mental model</p>
+            <h2>What it is,<br>in terms you<br>already use.</h2>
+            <p class="footer">rockagile.io</p>
+          </div>
+        </div>
+        <aside class="notes">
+          Pivot to technical framing in their language. Mental model: virtualization at a different layer.
+        </aside>
+      </section>
+
+      <!-- 9. The right mental model -->
+      <section>
+        <div class="v-slide v-quote grid">
+          <div class="content">
+            <p class="label">The right mental model</p>
+            <h2>Docker is a virtualization layer. Same family as the VMs you already run. Smaller unit, lighter weight.</h2>
+            <p class="attr">— That's it. That's the whole framing.</p>
+          </div>
+        </div>
+        <aside class="notes">
+          Land slowly. Most important framing in the deck. "Virtualization layer" is a word they already know.
+        </aside>
+      </section>
+
+      <!-- 10. VMs vs Containers -->
+      <section>
+        <div class="v-slide v-content">
+          <svg class="stack br"><use href="#stack"/></svg>
+          <div class="content">
+            <p class="label">Comparison / VMs</p>
+            <h2>VMs vs containers.</h2>
+            <dl class="grid-rows">
+              <dt>VM</dt>
+              <dd>Virtualizes a whole machine. Full operating system inside. Multiple gigabytes. Boots in minutes. One host = many VMs.</dd>
+              <dt>Container</dt>
+              <dd>Virtualizes just the application and its dependencies. Shares the host operating system kernel. Megabytes, not gigabytes. Starts in seconds. One host = many containers.</dd>
+              <dt>Same intent</dt>
+              <dd>Isolate workloads from each other and from the host. Container is the lighter-weight unit.</dd>
+            </dl>
+          </div>
+        </div>
+        <aside class="notes">
+          Hammer the "smaller, lighter, faster" point. If they run VMware or Hyper-V, the analogy is direct.
+        </aside>
+      </section>
+
+      <!-- 11. Bare metal / blade -->
+      <section>
+        <div class="v-slide v-content">
+          <div class="content">
+            <p class="label">Comparison / hardware</p>
+            <h2>Bare metal and blade servers.</h2>
+            <dl class="grid-rows">
+              <dt>Bare metal</dt>
+              <dd>One workload per box (often). The box and the workload are coupled. Rebuild is manual or runbook-driven.</dd>
+              <dt>Containerized</dt>
+              <dd>Many workloads per box. Workload is decoupled from the box. Rebuild is a single command.</dd>
+              <dt>Coexist</dt>
+              <dd>You don't have to pick. A containerized service can run on a blade chassis, on a colo box, on a cloud VM, or on a laptop. Same image, same behavior.</dd>
+            </dl>
+          </div>
+        </div>
+        <aside class="notes">
+          The "coexist" row is important. Docker runs on top of whatever you already have.
+        </aside>
+      </section>
+
+      <!-- 12. Chef / Puppet / Ansible -->
+      <section>
+        <div class="v-slide v-content">
+          <div class="content">
+            <p class="label">Comparison / config management</p>
+            <h2 class="smaller">Chef, Puppet, Ansible - and where Docker picks up.</h2>
+            <dl class="grid-rows">
+              <dt>The recipe model</dt>
+              <dd>Chef, Puppet, and Ansible describe a server as a series of steps. Then they execute those steps on a live server to bring it to the described state.</dd>
+              <dt>What still goes wrong</dt>
+              <dd>The recipe runs against whatever state the server happens to be in. If the box has drifted, the recipe can fail mid-way and leave the server in a half-converged state. Rolling back a partial run isn't always possible.</dd>
+              <dt>What Docker does differently</dt>
+              <dd>The image is prebuilt in a clean environment, somewhere safe. Production never gets touched until the new image is finished, tested, and confirmed. Rollback is always possible: redeploy the previous image.</dd>
+            </dl>
+          </div>
+        </div>
+        <aside class="notes">
+          For this audience, probably the most useful comparison. Frame: "Docker is the next step in the same lineage that started with config management." Key practical difference: where and when the building happens. Chef/Puppet/Ansible build live, on the target. Docker builds elsewhere, ships the finished thing. "Rollback is always possible" is the part that lands - they've all been bitten by a partial recipe run at some point.
+        </aside>
+      </section>
+
+      <!-- 13. NEW: Declarative thinking (mental-model snippet) -->
+      <section>
+        <div class="v-slide v-quote grid">
+          <div class="content">
+            <p class="label">A small note that pays off later</p>
+            <h2>Recipes describe steps. Dockerfiles describe results. Humans are better at describing the result.</h2>
+            <p class="attr">— More on why this matters when we get to operations.</p>
+          </div>
+        </div>
+        <aside class="notes">
+          Quick mental-model addition - plant the seed here. Imperative says "do these steps in this order." Declarative says "this is the state I want; figure out how to get there." Docker leans declarative. That maps more closely to how humans actually think about systems - we imagine the end state, not the assembly sequence. Don't go deep here; we'll come back to this in Operations. Just plant the seed.
+        </aside>
+      </section>
+
+      <!-- 14. SECTION 03 / Transition -->
+      <section>
+        <div class="v-slide v-section grid">
+          <div class="content">
+            <p class="num">03 / Transition</p>
+            <h2>What the work<br>looks like<br>afterward.</h2>
+            <p class="footer">rockagile.io</p>
+          </div>
+        </div>
+        <aside class="notes">
+          Pivot to the human side. What the day-to-day actually shifts to after a Docker adoption. Just describing the shape of the work.
+        </aside>
+      </section>
+
+      <!-- 15. Shape of the work -->
+      <section>
+        <div class="v-slide v-list">
+          <div class="content">
+            <p class="label">The shape of the work</p>
+            <h2>The day-to-day shifts. It doesn't disappear.</h2>
+            <ol>
+              <li>"Rebuild server X from a runbook" becomes "review what changed and approve the deploy." Same job. Different shape.</li>
+              <li>The tooling around Docker - registries, orchestration, monitoring, secrets, CI - is itself a real operations surface. People run it.</li>
+              <li>The skills that matter shift toward "understand the system end to end" and away from "memorize the install commands." Most IT teams find that trade fair.</li>
+              <li>It's a semi-automated world. Humans still press buttons. They just press fewer of the wrong ones at 2am.</li>
+            </ol>
+          </div>
+        </div>
+        <aside class="notes">
+          Slow down on item 4. Even with full adoption, the human IT operations function is still real. The work changes shape; it doesn't go away. If anyone wants to surface a concern, invite it - "anything on this list raise a question for you?"
+        </aside>
+      </section>
+
+      <!-- 16. The honest part: new skills -->
+      <section>
+        <div class="v-slide v-content">
+          <div class="content">
+            <p class="label">The honest part</p>
+            <h2>New skills become important. That part is real.</h2>
+            <p class="body">Familiar skills lose some centrality. New skills - container tooling, image management, CI/CD pipelines - become important. That part is real, and it deserves to be named.</p>
+            <p class="body secondary">The mitigation is to learn the new tooling alongside the rollout, not after. Teams that do this transition gradually, with someone experienced helping, end up in a better place than teams that did either nothing or everything-at-once.</p>
+          </div>
+        </div>
+        <aside class="notes">
+          Don't sugar-coat. Any tooling change requires learning. Framing: "build the muscle while you're rolling out."
+        </aside>
+      </section>
+
+      <!-- 17. NEW: Your expertise isn't wasted -->
+      <section>
+        <div class="v-slide v-content">
+          <div class="content">
+            <p class="label">And while we're being honest</p>
+            <h2>Your expertise is exactly what makes this work.</h2>
+            <p class="body">Docker doesn't replace what you know about how systems break, how networks misbehave, how databases slow down at 90% disk, or how a failover that should have worked didn't. That kind of knowledge is what diagnoses production at 2am.</p>
+            <p class="body">When something goes wrong, who's going to figure it out? You could ask Claude, sure - we all do that now. But Claude can't tell you what the network closet smells like when a fan dies. You can.</p>
+            <p class="body secondary">People like me, people like you - we're still needed. The tooling is a force multiplier on what you know, not a replacement for it.</p>
+          </div>
+        </div>
+        <aside class="notes">
+          Lean into the joke about Claude - it earns trust because it's honest about the AI moment we're all in, and it tells the truth: AI tools don't know what your specific systems do or how they fail. That kind of knowledge is exactly what experienced IT people accumulate. The "network closet smells like when a fan dies" line is for the room - anyone who's been in IT 10+ years has been in a server room with a dying fan, and they'll smile. The point of this slide is to make sure the room hears, plainly, that we're not pretending their expertise is going away.
+        </aside>
+      </section>
+
+      <!-- 18. SECTION 04 / Benefits -->
+      <section>
+        <div class="v-slide v-section grid">
+          <div class="content">
+            <p class="num">04 / Benefits</p>
+            <h2>Why your team<br>might actually<br>want this.</h2>
+            <p class="footer">rockagile.io</p>
+          </div>
+        </div>
+        <aside class="notes">
+          Pivot to what's in it for them. Not for management - for the people who run the infrastructure day to day.
+        </aside>
+      </section>
+
+      <!-- 19. Fewer 2am calls -->
+      <section>
+        <div class="v-slide v-quote grid">
+          <div class="content">
+            <p class="label">The pitch from your side of the desk</p>
+            <h2>Fewer 2am calls. That's the headline.</h2>
+            <p class="attr">— Everything else on this list serves this one outcome.</p>
+          </div>
+        </div>
+        <aside class="notes">
+          Stick the landing. THE argument from their perspective. Pause.
+        </aside>
+      </section>
+
+      <!-- 20. Declared in code -->
+      <section>
+        <div class="v-slide v-content">
+          <div class="content">
+            <p class="label">How that happens</p>
+            <h2>The infrastructure is declared in code.</h2>
+            <p class="body">You don't SSH into a box and try to remember which packages you installed. The Dockerfile is the recipe for the box.</p>
+            <p class="body">Anyone reading it knows exactly what's installed, what versions, in what order. There's no folklore.</p>
+            <p class="body secondary">The runbook isn't a Word doc on a shared drive. It's a file in source control next to the application.</p>
+          </div>
+        </div>
+        <aside class="notes">
+          "There's no folklore" is the line. Every IT team has folklore that survives in someone's head. Docker doesn't eliminate it but it puts the load-bearing parts in a file that survives staff turnover.
+        </aside>
+      </section>
+
+      <!-- 21. SECTION 05 / Example -->
+      <section>
+        <div class="v-slide v-section grid">
+          <div class="content">
+            <p class="num">05 / Example</p>
+            <h2>A real-world<br>example. Yours,<br>actually.</h2>
+            <p class="footer">rockagile.io</p>
+          </div>
+        </div>
+        <aside class="notes">
+          Transition into the Tech Manual Dockerfile example. Frame: "We're going to look at simple Dockerfiles in a few different stacks, then look at the one that actually runs Tech Manual today."
+        </aside>
+      </section>
+
+      <!-- 22. Four stack cards -->
+      <section>
+        <div class="v-slide v-cards">
+          <div class="content">
+            <p class="label">The marketing Dockerfile, four ways</p>
+            <h2>Same shape. Different stacks. Each is five to seven lines.</h2>
+            <div class="row cols-4">
+
+              <div class="card">
+                <p class="card-kicker">Java</p>
+                <p class="card-title">Spring Boot</p>
+                <pre><span class="k">FROM</span> eclipse-temurin:21-jre
+<span class="k">WORKDIR</span> /app
+<span class="k">COPY</span> target/*.jar app.jar
+<span class="k">EXPOSE</span> 8080
+<span class="k">CMD</span> [<span class="c">"java"</span>, <span class="c">"-jar"</span>, \
+     <span class="c">"app.jar"</span>]</pre>
+                <p class="card-footer">5 lines</p>
+              </div>
+
+              <div class="card">
+                <p class="card-kicker">.NET</p>
+                <p class="card-title">ASP.NET app</p>
+                <pre><span class="k">FROM</span> mcr.microsoft.com/dotnet/aspnet:8.0
+<span class="k">WORKDIR</span> /app
+<span class="k">COPY</span> publish/ ./
+<span class="k">EXPOSE</span> 80
+<span class="k">ENTRYPOINT</span> [<span class="c">"dotnet"</span>, \
+     <span class="c">"MyApp.dll"</span>]</pre>
+                <p class="card-footer">5 lines</p>
+              </div>
+
+              <div class="card">
+                <p class="card-kicker">ColdFusion</p>
+                <p class="card-title">Adobe CFML</p>
+                <pre><span class="k">FROM</span> adobecoldfusion/coldfusion:2023
+<span class="k">COPY</span> ./webroot \
+     /app/cfusion/wwwroot/
+<span class="k">EXPOSE</span> 8500
+<span class="k">CMD</span> [<span class="c">"/opt/startup.sh"</span>]</pre>
+                <p class="card-footer">4 lines</p>
+              </div>
+
+              <div class="card featured">
+                <p class="card-kicker">Ruby</p>
+                <p class="card-title">Rails app</p>
+                <pre><span class="k">FROM</span> ruby:3.3.7-slim
+<span class="k">WORKDIR</span> /app
+<span class="k">COPY</span> . .
+<span class="k">RUN</span> bundle install
+<span class="k">CMD</span> [<span class="c">"rails"</span>, <span class="c">"server"</span>, \
+     <span class="c">"-b"</span>, <span class="c">"0.0.0.0"</span>]</pre>
+                <p class="card-footer">6 lines · we'll use this one</p>
+              </div>
+
+            </div>
+            <p class="footer-note">Each stack has its own conventions, its own package manager, its own runtime. The Dockerfile shape barely changes.</p>
+          </div>
+        </div>
+        <aside class="notes">
+          The point is consistency. Java enterprise, Microsoft enterprise, the venerable ColdFusion that's still running production workloads in 2026, and Ruby Rails. Whatever stack a team uses, the Dockerfile reads the same shape. That's deliberate. Docker doesn't care what language you're using. The featured Ruby card is the one we use for the rest of the deck because Tech Manual is Rails - but everything that follows applies equally to any of these stacks. If someone in the room runs ColdFusion, that should land like a wink.
+        </aside>
+      </section>
+
+      <!-- 23. Real Dockerfile - top -->
+      <section>
+        <div class="v-slide v-code">
+          <div class="content">
+            <p class="label">The real Dockerfile / part 1</p>
+            <h2>Smart Manual: the actual file. Real OS dependencies, declared.</h2>
+            <div class="codeblock"><span class="c"># Dockerfile.production - the file that builds your production image</span>
+<span class="k">ARG</span> RUBY_VERSION=3.3.7
+<span class="k">FROM</span> ruby:$RUBY_VERSION-slim <span class="k">AS</span> base
+
+<span class="k">ENV</span> BUNDLE_DEPLOYMENT=<span class="d">"1"</span> \
+    BUNDLE_PATH=<span class="d">"/usr/local/bundle"</span> \
+    BUNDLE_WITHOUT=<span class="d">"development:test"</span> \
+    RAILS_ENV=<span class="d">"production"</span>
+
+<span class="c"># Real OS-level packages a real Rails app actually needs:</span>
+<span class="k">RUN</span> apt-get update -qq && apt-get install -y \
+  build-essential curl libpq-dev postgresql-client \
+  imagemagick libmagickwand-dev libmagick++-dev \
+  ffmpeg librsvg2-dev pkg-config node-gyp \
+  python-is-python3 libyaml-dev wget zip git
+</div>
+            <p class="caption">Real apps declare their real dependencies. All of them. In one place.</p>
+          </div>
+        </div>
+        <aside class="notes">
+          Walk through this slowly. Each apt-get line is a real package. ImageMagick for image processing, ffmpeg for video, libpq for Postgres, librsvg for SVG handling, build-essential because some gems compile native code. None of it hypothetical - this is what gets installed today, on every server, every deploy, without anyone having to remember.
+        </aside>
+      </section>
+
+      <!-- 24. File length visual -->
+      <section>
+        <div class="v-slide v-wall">
+          <div class="content">
+            <p class="label">Scale of the real thing</p>
+            <h2>The full file, at actual scale.</h2>
+            <div class="wall-grid">
+              <div class="wall-block"># syntax = docker/dockerfile:1
+
+# Make sure RUBY_VERSION matches the Ruby version
+# in .ruby-version and Gemfile
+ARG RUBY_VERSION=3.3.7
+FROM ruby:$RUBY_VERSION-slim AS base
+
+# Environment Variables
+ARG APP_NAME
+ENV APP_PATH /var/www/$APP_NAME
+RUN mkdir -p $APP_PATH
+WORKDIR $APP_PATH
+
+# Set production environment
+ENV BUNDLE_DEPLOYMENT="1" \
+    BUNDLE_PATH="/usr/local/bundle" \
+    BUNDLE_WITHOUT="development:test" \
+    RAILS_ENV="production"
+
+# Install packages needed to build gems and node modules
+RUN apt-get update -qq &amp;&amp; \
+  apt-get install -y \
+  build-essential \
+  curl \
+  librsvg2-dev \
+  librsvg2-bin \
+  libpq-dev \
+  postgresql-client \
+  postgresql-contrib \
+  node-gyp \
+  pkg-config \
+  python-is-python3 \
+  libyaml-dev \
+  imagemagick \
+  ffmpeg \
+  libmagickwand-dev \
+  libmagick++-dev \
+  libmagickcore-dev \
+  ncat \
+  wget \
+  zip \
+  git
+
+# Install Node.js
+RUN curl -fsSL https://deb.nodesource.com/setup_lts.x \
+    | bash -
+RUN apt-get install -y nodejs</div>
+              <div class="wall-block"># Install latest yarn
+RUN apt-key adv --refresh-keys \
+    --keyserver keyserver.ubuntu.com
+RUN curl -sS https://dl.yarnpkg.com/debian/pubkey.gpg \
+    | apt-key add -
+RUN echo "deb https://dl.yarnpkg.com/debian/ stable main" \
+    | tee /etc/apt/sources.list.d/yarn.list
+RUN apt-get update &amp;&amp; apt-get install -y yarn
+
+# Update gems and bundler (pin to Gemfile.lock version)
+RUN gem update --system --no-document &amp;&amp; \
+    gem install -N bundler -v 2.6.6 &amp;&amp; \
+    gem uninstall bundler -v '&gt;2.6.6' \
+        --force 2&gt;/dev/null; true
+
+COPY Gemfile Gemfile.lock ./
+COPY package.json yarn.lock ./
+COPY . .
+
+RUN --mount=type=secret,id=GITHUB_TOKEN \
+  BUNDLE_GITHUB__COM=x-access-token:$(cat \
+      /run/secrets/GITHUB_TOKEN) \
+  bundle install &amp;&amp; \
+  rm -rf ~/.bundle/ \
+    "${BUNDLE_PATH}"/ruby/*/cache \
+    "${BUNDLE_PATH}"/ruby/*/bundler/gems/*/.git
+
+RUN yarn install
+
+RUN --mount=type=secret,id=RAILS_MASTER_KEY,env=RAILS_MASTER_KEY \
+    --mount=type=secret,id=DATABASE_USERNAME,env=DATABASE_USERNAME \
+    --mount=type=secret,id=DATABASE_PASSWORD,env=DATABASE_PASSWORD \
+    --mount=type=secret,id=SECRET_KEY_BASE,env=SECRET_KEY_BASE \
+    --mount=type=secret,id=AWS_SECRET_ACCESS_KEY,env=AWS_SECRET_ACCESS_KEY \
+    --mount=type=secret,id=AWS_ACCESS_KEY_ID,env=AWS_ACCESS_KEY_ID \
+    --mount=type=secret,id=AWS_REGION,env=AWS_REGION \
+    --mount=type=secret,id=AWS_BUCKET,env=AWS_BUCKET \
+    --mount=type=secret,id=SENDGRID_USERNAME,env=SENDGRID_USERNAME \
+    --mount=type=secret,id=SENDGRID_PASSWORD,env=SENDGRID_PASSWORD \
+    --mount=type=secret,id=SENDGRID_DOMAIN,env=SENDGRID_DOMAIN \
+    RAILS_ENV=production \
+    bundle exec rails assets:precompile
+
+# Clean up APT when done.
+RUN apt-get clean &amp;&amp; \
+    rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*</div>
+              <div class="wall-block"># Build Development image
+FROM base AS development
+
+RUN apt-get update -qq &amp;&amp; \
+  apt-get install -y \
+  vim \
+  curl \
+  postgresql-client \
+  imagemagick \
+  libmagickwand-dev &amp;&amp; \
+  rm -rf /var/lib/apt/lists /var/cache/apt/archives
+
+COPY --from=base $APP_PATH $APP_PATH
+COPY --from=base "${BUNDLE_PATH}" "${BUNDLE_PATH}"
+
+WORKDIR $APP_PATH
+
+# Fix ImageMagick security policy for Images
+RUN sed -i 's/...PS .../&lt;\!-- ... --&gt;/g' \
+        /etc/ImageMagick-6/policy.xml &amp;&amp; \
+    sed -i 's/...PS2 .../&lt;\!-- ... --&gt;/g' \
+        /etc/ImageMagick-6/policy.xml &amp;&amp; \
+    sed -i 's/...PS3 .../&lt;\!-- ... --&gt;/g' \
+        /etc/ImageMagick-6/policy.xml &amp;&amp; \
+    sed -i 's/...EPS .../&lt;\!-- ... --&gt;/g' \
+        /etc/ImageMagick-6/policy.xml &amp;&amp; \
+    sed -i 's/...PDF .../&lt;\!-- ... --&gt;/g' \
+        /etc/ImageMagick-6/policy.xml &amp;&amp; \
+    sed -i 's/...XPS .../&lt;\!-- ... --&gt;/g' \
+        /etc/ImageMagick-6/policy.xml &amp;&amp; \
+    sed -i 's/...SVG none/SVG rights="all"/g' \
+        /etc/ImageMagick-6/policy.xml &amp;&amp; \
+    sed -i 's/...URL none/URL rights="all"/g' \
+        /etc/ImageMagick-6/policy.xml &amp;&amp; \
+    sed -i 's/...HTTPS none/HTTPS rights="all"/g' \
+        /etc/ImageMagick-6/policy.xml &amp;&amp; \
+    sed -i 's/...HTTP none/HTTP rights="all"/g' \
+        /etc/ImageMagick-6/policy.xml &amp;&amp; \
+    sed -i '/&lt;policymap&gt;/a \
+      &lt;policy resource memory 6GiB/&gt;\
+      \n  &lt;policy resource map 6GiB/&gt;\
+      \n  &lt;policy resource area 256MP/&gt;\
+      \n  &lt;policy resource disk 10GiB/&gt;' \
+        /etc/ImageMagick-6/policy.xml
+
+# Install application gems
+RUN bundle config build.rmagick \
+  --with-imagemagick-lib-dir=/usr/lib/x86_64-linux-gnu
+
+ENTRYPOINT ["/var/www/tech-manual/.ci/entrypoints/app-entrypoint.sh"]
+
+EXPOSE 3000</div>
+              <div class="wall-stat">
+                <p class="number">137</p>
+                <p class="unit">Lines · all visible · all in git</p>
+                <p class="caption">Every line here exists because something in the real world demanded it. Compare to the tutorial: 6 lines. The complexity didn't disappear. It got declared.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <aside class="notes">
+          The visual itself is the message. Let the audience see the scale. They don't need to read - just see "yes, real apps need this much." Then the number lands. Then the caption: "Every line here exists because something in the real world demanded it." Pause. The point isn't that Docker is complicated. The point is that the world is complicated and Docker makes the complication explicit.
+        </aside>
+      </section>
+
+      <!-- 25. ImageMagick policy patches (domain-specific #1) -->
+      <section>
+        <div class="v-slide v-code">
+          <div class="content">
+            <p class="label">Domain-specific problem / 1 of 2</p>
+            <h2>ImageMagick lockdown: re-enabling the formats this app actually needs.</h2>
+            <div class="codeblock"><span class="c"># Fix ImageMagick's default policy to permit the formats we need:</span>
+<span class="hl"><span class="k">RUN</span> sed -i 's/pattern="PDF" \/&gt;/...EPS PS PS2 PS3 PDF XPS.../' \
+      /etc/ImageMagick-6/policy.xml &amp;&amp; \
+    sed -i 's/pattern="SVG" rights="none"/rights="all"/' \
+      /etc/ImageMagick-6/policy.xml &amp;&amp; \
+    sed -i '/&lt;policymap&gt;/a \
+      &lt;policy domain="resource" name="memory" value="6GiB"/&gt; \
+      &lt;policy domain="resource" name="disk" value="10GiB"/&gt;' \
+      /etc/ImageMagick-6/policy.xml</span>
+</div>
+            <p class="callout">↑ Real-life domain problem, fixed in source control, applied identically to every environment.</p>
+          </div>
+        </div>
+        <aside class="notes">
+          The killer example. ImageMagick is locked down by default for security reasons - PostScript, PDF, SVG can carry exploits. Tech Manual needs to convert PDFs and SVGs as part of its actual function. The Dockerfile re-enables those handlers and bumps the memory limits. Three things to emphasize: (1) this is a real problem that doesn't appear in tutorials, (2) the fix is sitting right here in source control for anyone to audit, (3) every environment gets the exact same fix automatically.
+        </aside>
+      </section>
+
+      <!-- 26. Domain-specific #2 -->
+      <section>
+        <div class="v-slide v-code">
+          <div class="content">
+            <p class="label">Domain-specific problem / 2 of 2</p>
+            <h2>Pointing a native gem at the right system library.</h2>
+            <div class="codeblock"><span class="c"># RMagick (a native Ruby binding to ImageMagick) needs to know</span>
+<span class="c"># EXACTLY where the ImageMagick libraries live on the target OS.</span>
+<span class="c"># Without this, the gem build fails in cryptic ways.</span>
+<span class="hl"><span class="k">RUN</span> bundle config build.rmagick \
+    --with-imagemagick-lib-dir=/usr/lib/x86_64-linux-gnu</span>
+
+<span class="c"># --- and bundler-pinning ---</span>
+<span class="c"># Pin bundler to the exact version Gemfile.lock was built with.</span>
+<span class="c"># Then aggressively remove anything newer so the build can't drift.</span>
+<span class="hl"><span class="k">RUN</span> gem install -N bundler -v 2.6.6 &amp;&amp; \
+    gem uninstall bundler -v <span class="d">'&gt;2.6.6'</span> --force 2&gt;/dev/null; true</span>
+</div>
+            <p class="callout">↑ Two more "I learned this the hard way" lines, preserved so nobody else has to.</p>
+          </div>
+        </div>
+        <aside class="notes">
+          Two more real examples. (1) The rmagick gem needs to be told where the ImageMagick libraries live on the host OS. Documented in maybe one Stack Overflow thread. You figure it out under duress, then forget. The Dockerfile remembers. (2) The bundler-pinning dance: install the exact version we need, then aggressively uninstall any newer version that snuck in via base image updates. Half-clever, ugly, necessary. Real life.
+        </aside>
+      </section>
+
+      <!-- 27. The complexity isn't hidden -->
+      <section>
+        <div class="v-slide v-content">
+          <div class="content">
+            <p class="label">The takeaway</p>
+            <h2>The complexity isn't hidden. It's declared.</h2>
+            <p class="body">Every weird workaround, every legacy version pin, every domain-specific dependency is right there in the file. In source control. Reviewable, auditable, reproducible.</p>
+            <p class="body">Future-you at 3am can read the Dockerfile and know exactly what's running and why.</p>
+            <p class="body secondary">That doesn't make the complexity go away. It makes it visible.</p>
+          </div>
+        </div>
+        <aside class="notes">
+          "Future-you at 3am" is the line. Every senior IT person has been future-them at 3am.
+          (Sorry, I couldn't come up with a good CentOS joke here.)
+        </aside>
+      </section>
+
+      <!-- 28. SECTION 06 / Operations -->
+      <section>
+        <div class="v-slide v-section grid">
+          <div class="content">
+            <p class="num">06 / Operations</p>
+            <h2>Security,<br>repeatability,<br>and trust.</h2>
+            <p class="footer">rockagile.io</p>
+          </div>
+        </div>
+        <aside class="notes">
+          Pivot. Secrets management, dependency updates, the role of CI in building trust.
+        </aside>
+      </section>
+
+      <!-- 29. NEW: Declarative thinking (deeper) -->
+      <section>
+        <div class="v-slide v-content">
+          <div class="content">
+            <p class="label">The mental-model payoff</p>
+            <h2>"Describe what you want" maps to how humans actually think.</h2>
+            <p class="body">When you can describe the end state instead of the step-by-step sequence to reach it, you can hold a much more complicated system in your head. The cognitive load drops.</p>
+            <p class="body">As systems grow - more services, more environments, more constraints - the imperative "do A, then B, then C" model breaks down. The declarative "this is the state I want" model keeps working.</p>
+            <p class="body secondary">Most of the operations wins on the next few slides - secrets, updates, CI - are just consequences of this one shift.</p>
+          </div>
+        </div>
+        <aside class="notes">
+          Pick up the thread we planted in the Mental Model section. The reason declarative tooling is winning across the industry isn't ideological - it's cognitive. Humans imagine end states, not sequences. We say "I want my server running with this version of Ruby and these packages" much more naturally than we say "first install build-essential, then download Ruby, then configure bundler..." Docker lets us write the natural version. Everything operationally interesting on the next few slides follows from this.
+        </aside>
+      </section>
+
+      <!-- 30. Secrets in DEV (build-arg pattern) -->
+      <section>
+        <div class="v-slide v-code">
+          <div class="content">
+            <p class="label">Secrets in development / good enough for dev</p>
+            <h2>Pass the value at build time. Simple, works, leaves no value in the image.</h2>
+            <div class="codeblock"><span class="c"># Dockerfile (development) - declare an argument by name only</span>
+<span class="hl"><span class="k">ARG</span> GITHUB_TOKEN</span>
+
+<span class="c"># Use it to configure git for private gem fetching</span>
+<span class="hl"><span class="k">RUN</span> git config --global \
+    url.<span class="d">"https://$GITHUB_TOKEN:@github.com/"</span>.insteadOf \
+    <span class="d">"https://github.com/"</span></span>
+
+<span class="c"># Build command (run by the developer):</span>
+<span class="c">#   docker build --build-arg GITHUB_TOKEN=$MY_TOKEN .</span>
+</div>
+            <p class="callout">↑ Dev pattern. The token's not in the file, but it CAN end up in image layers if you're not careful.</p>
+          </div>
+        </div>
+        <aside class="notes">
+          Dev pattern. The Dockerfile names the secret but never holds its value. The developer passes the real value at build time via --build-arg. Good enough for development - the resulting image stays on the developer's laptop, gets thrown away. BUT: build args can leak into intermediate image layers if you're not careful (e.g., docker history would show them). For production, that's not acceptable. We need a stronger pattern. Next slide.
+        </aside>
+      </section>
+
+      <!-- 31. Secrets in PROD (mount=secret pattern) -->
+      <section>
+        <div class="v-slide v-code">
+          <div class="content">
+            <p class="label">Secrets in production / from the vault, safely</p>
+            <h2>BuildKit secrets: mounted only for the RUN that needs them. Never in image layers.</h2>
+            <div class="codeblock"><span class="c"># Dockerfile.production - secret is mounted into the RUN, not baked in</span>
+<span class="hl"><span class="k">RUN</span> --mount=type=secret,id=GITHUB_TOKEN \
+  BUNDLE_GITHUB__COM=x-access-token:$(cat /run/secrets/GITHUB_TOKEN) \
+  bundle install</span>
+
+<span class="c"># And the same pattern for all production secrets:</span>
+<span class="hl"><span class="k">RUN</span> --mount=type=secret,id=RAILS_MASTER_KEY,env=RAILS_MASTER_KEY \
+    --mount=type=secret,id=DATABASE_PASSWORD,env=DATABASE_PASSWORD \
+    --mount=type=secret,id=AWS_SECRET_ACCESS_KEY,env=AWS_SECRET_ACCESS_KEY \
+    bundle exec rails assets:precompile</span>
+
+<span class="c"># Build command (run by CI, secrets sourced from the vault):</span>
+<span class="c">#   docker build --secret id=GITHUB_TOKEN,src=$(vault get ...) ...</span>
+</div>
+            <p class="callout">↑ Prod pattern. The value is mounted into /run/secrets/ only while that one RUN executes. Never lands in the image.</p>
+          </div>
+        </div>
+        <aside class="notes">
+          Production pattern. This is the upgrade from the dev pattern. BuildKit's --mount=type=secret feature makes the secret available as a file in /run/secrets/ during ONE specific RUN command, then it's gone. It never ends up in image history, never persists in the filesystem, never gets baked into a layer. The Dockerfile declares which secrets it needs; the build command provides them from the vault. Anyone reading the image can see what secrets it required, but the values themselves stayed in the vault.
+        </aside>
+      </section>
+
+      <!-- 32. Secrets in plain terms -->
+      <section>
+        <div class="v-slide v-content">
+          <div class="content">
+            <p class="label">Secrets / what you get out of this pattern</p>
+            <h2>Secrets and code stop being entangled.</h2>
+            <dl class="grid-rows">
+              <dt>The rule</dt>
+              <dd>Passwords, API keys, tokens, and database credentials are never baked into the image, never committed to source control, never visible to anyone reading the code.</dd>
+              <dt>The win</dt>
+              <dd>Rotating a database password is a vault operation, not a code change. Revoking access is one switch. A code backup doesn't contain credentials. A code review doesn't expose them.</dd>
+              <dt>Audit</dt>
+              <dd>The vault decides who's allowed to read what, and logs every access. You get a real audit trail for credential usage instead of "who shared the password in 2019."</dd>
+            </dl>
+          </div>
+        </div>
+        <aside class="notes">
+          For a security-conscious team, this is the slide where they should be nodding. Plain-language version of why the previous two slides matter.
+        </aside>
+      </section>
+
+      <!-- 33. Dependency updates -->
+      <section>
+        <div class="v-slide v-code">
+          <div class="content">
+            <p class="label">Dependency updates / where the change lives</p>
+            <h2>Updating Ruby (or anything else): change one line, rebuild, test, deploy.</h2>
+            <div class="codeblock"><span class="c"># BEFORE - Dockerfile.production declares Ruby 3.3.7</span>
+<span class="hl"><span class="k">ARG</span> RUBY_VERSION=3.3.7
+<span class="k">FROM</span> ruby:$RUBY_VERSION-slim <span class="k">AS</span> base</span>
+
+<span class="c"># AFTER - change one line, commit it</span>
+<span class="hl"><span class="k">ARG</span> RUBY_VERSION=3.4.0
+<span class="k">FROM</span> ruby:$RUBY_VERSION-slim <span class="k">AS</span> base</span>
+
+<span class="c"># Then the pipeline takes over:</span>
+<span class="c">#   1. docker build .                    (rebuild image with new Ruby)</span>
+<span class="c">#   2. CI runs the full test suite       (against the new image)</span>
+<span class="c">#   3. deploy to staging, observe</span>
+<span class="c">#   4. deploy to production               (or roll back in seconds)</span>
+</div>
+            <p class="callout">↑ Compare to: SSH into prod, `apt upgrade`, hope.</p>
+          </div>
+        </div>
+        <aside class="notes">
+          Walk slowly. Ruby version declared in ONE place. To update from 3.3.7 to 3.4.0, you change one line, commit it, and the entire build/test/deploy pipeline picks it up automatically. Same pattern for any dependency. Compare with the old way: SSH into production, `apt upgrade`, hope nothing breaks, fix under pressure if it does. The Docker pattern rehearses the upgrade somewhere safe before production sees it.
+        </aside>
+      </section>
+
+      <!-- 34. CI runner -->
+      <section>
+        <div class="v-slide v-code">
+          <div class="content">
+            <p class="label">CI / what the file looks like</p>
+            <h2>A CI runner is also a file. Also in source control.</h2>
+            <div class="codeblock smaller"><span class="c"># .github/workflows/ci.yml - runs on every commit and pull request</span>
+<span class="k">name:</span> CI
+<span class="k">on:</span> [push, pull_request]
+
+<span class="k">jobs:</span>
+  <span class="k">test:</span>
+    <span class="k">runs-on:</span> ubuntu-latest
+    <span class="k">services:</span>
+      <span class="k">postgres:</span>
+        <span class="k">image:</span> postgres:16
+        <span class="k">env:</span> { POSTGRES_PASSWORD: postgres }
+        <span class="k">ports:</span> [<span class="d">'5432:5432'</span>]
+    <span class="k">steps:</span>
+      - <span class="k">uses:</span> actions/checkout@v4
+      - <span class="k">name:</span> Build the same image production runs
+        <span class="k">run:</span> docker build -t tech-manual:test .
+      - <span class="k">name:</span> Run the full test suite inside that image
+        <span class="k">run:</span> docker run tech-manual:test bundle exec rspec
+</div>
+            <p class="callout">↑ Same image production will run. Same database version. Every commit. Automatically.</p>
+          </div>
+        </div>
+        <aside class="notes">
+          What a CI runner looks like - GitHub Actions in this case, but the pattern is identical for any CI system. Things to highlight: (1) it's a file in the repository, (2) it spins up a Postgres container matching production, (3) it builds the same Docker image production will run, (4) it runs the full test suite inside that image. Every commit. Automatically.
+        </aside>
+      </section>
+
+      <!-- 35. CI / trust -->
+      <section>
+        <div class="v-slide v-content">
+          <div class="content">
+            <p class="label">CI / what you actually get</p>
+            <h2>Trust accumulates.</h2>
+            <p class="body">Every change runs through the test suite in the same container that will run in production. Not a similar container. The same one.</p>
+            <p class="body">You don't have to adopt continuous deployment to get the win. You just need to know that the deploy you push has been exercised in the same environment it'll run in.</p>
+            <p class="body secondary">Over time, "trusting the deploy" becomes the default instead of the exception.</p>
+          </div>
+        </div>
+        <aside class="notes">
+          For a cautious team: you don't have to push to production automatically to get the benefit. The benefit is that when you DO push, the artifact has been tested in the exact runtime it'll execute in.
+        </aside>
+      </section>
+
+      <!-- 36. SECTION 07 / Path -->
+      <section>
+        <div class="v-slide v-section grid">
+          <div class="content">
+            <p class="num">07 / Path</p>
+            <h2>What a transition<br>actually looks<br>like.</h2>
+            <p class="footer">rockagile.io</p>
+          </div>
+        </div>
+        <aside class="notes">
+          Last major section. The gradual, reversible nature of an actual Docker adoption.
+        </aside>
+      </section>
+
+      <!-- 37. Comingles -->
+      <section>
+        <div class="v-slide v-content">
+          <div class="content">
+            <p class="label">Coexistence</p>
+            <h2>Docker comingles with what you already have.</h2>
+            <p class="body">You don't rip and replace. One service at a time. A containerized service runs alongside your existing VMs, blade servers, or bare metal without interfering with any of them.</p>
+            <p class="body">The two environments don't fight. They talk over the same network, hit the same databases, serve the same users.</p>
+            <p class="body secondary">The transition is gradual by design.</p>
+          </div>
+        </div>
+        <aside class="notes">
+          Hammer "gradual" and "no rip-and-replace."
+        </aside>
+      </section>
+
+      <!-- 38. Reversible -->
+      <section>
+        <div class="v-slide v-content">
+          <div class="content">
+            <p class="label">Reversibility</p>
+            <h2>And if it doesn't work, you reverse it.</h2>
+            <p class="body">The container is a wrapper around your application. Take the wrapper off, you have the application back.</p>
+            <p class="body">No vendor lock-in. No proprietary file format. No architectural commitment that can't be undone.</p>
+            <p class="body secondary">Docker is open-source tooling on open standards. The exit door is the same as the entrance.</p>
+          </div>
+        </div>
+        <aside class="notes">
+          "The exit door is the same as the entrance" is the line.
+        </aside>
+      </section>
+
+      <!-- 39. Databases - three-card judgment slide -->
+      <section>
+        <div class="v-slide v-cards">
+          <div class="content">
+            <p class="label">An architectural judgment call</p>
+            <h2>What about the database itself?</h2>
+            <div class="row cols-3">
+              <div class="card">
+                <p class="card-kicker">In a container</p>
+                <p class="card-title">Database runs in Docker too</p>
+                <p class="card-body">Same patterns as everything else. Setup is reproducible. Local dev parity is free. Backups are docker volume operations. The consistency benefits extend across the whole stack.</p>
+                <p class="card-footer">Best for: small to medium datasets, single-host workloads, dev parity</p>
+              </div>
+              <div class="card featured">
+                <p class="card-kicker">Hosted service</p>
+                <p class="card-title">A vendor runs it for you</p>
+                <p class="card-body">Cleanly priced across the size spectrum. The vendor handles backups, failover, version upgrades, and the 2am pages that come with them. You give up some control and accept that a third party holds your data - usually a fair trade. This is the path we put Smart Manual on with DigitalOcean's managed Postgres.</p>
+                <p class="card-footer">Best for: most teams, most sizes - offloads real labor and mental overhead</p>
+              </div>
+              <div class="card">
+                <p class="card-kicker">Dedicated host</p>
+                <p class="card-title">Your own server, your own tuning</p>
+                <p class="card-body">Maximum control. You own the storage, the replication, the failover, the upgrade rehearsals. Useful when datasets get genuinely large, when compliance requires it, or when you have the expertise on staff to make it pay off.</p>
+                <p class="card-footer">Best for: very large datasets, strict data-residency rules, in-house DBA depth</p>
+              </div>
+            </div>
+            <p class="footer-note">My personal rule of thumb: containerized is fine up to roughly 20-50 GB. Hosted is fine almost anywhere on the spectrum and usually the cheapest option once you count labor. Dedicated is where you go when the size or the constraints demand it. All three are common in production.</p>
+          </div>
+        </div>
+        <aside class="notes">
+          Architectural-judgment slide. The honest answer is "it depends," and there are three reasonable answers, not two. My personal lean is containerized databases up to about 20-50 GB. Beyond that, the question really becomes "in-container vs hosted vs dedicated" rather than "in-container vs everything else." Hosted services have gotten very good - managed Postgres on DigitalOcean, RDS on AWS, Cloud SQL on GCP. They're priced cleanly across the size spectrum and they offload a real amount of work. Yes, a third party is holding your data; for most workloads that's a reasonable trade and you get backups, failover, and upgrade rehearsals for free. We put Smart Manual on DigitalOcean's hosted Postgres for exactly this reason - the labor savings and the reduced mental overhead were worth more than the marginal control. Dedicated hosts are the right answer when datasets get genuinely large, when compliance requires it, or when you have a DBA on staff. The point isn't "always do this" - it's "know what you're choosing between."
+        </aside>
+      </section>
+
+      <!-- 40. Progression -->
+      <section>
+        <div class="v-slide v-list">
+          <div class="content">
+            <p class="label">A reasonable progression</p>
+            <h2>One careful step at a time.</h2>
+            <ol>
+              <li>Pick one non-critical service. Containerize it.</li>
+              <li>Run it alongside everything else. Let your team get hands-on.</li>
+              <li>Build the tooling muscle: registry, CI, secrets, monitoring.</li>
+              <li>Decide whether the next service is a fit. Repeat. Or stop, if the value isn't showing up.</li>
+              <li>Reassess yearly. The right answer in year three may not be the right answer in year one.</li>
+            </ol>
+          </div>
+        </div>
+        <aside class="notes">
+          Each step is a decision point. Item 5: this isn't a one-way door.
+        </aside>
+      </section>
+
+      <!-- 41. Tuesday morning thesis -->
+      <section>
+        <div class="v-slide v-quote grid">
+          <svg class="whale br"><use href="#whale"/></svg>
+          <div class="content">
+            <p class="label">The actual point</p>
+            <h2>The point of Docker isn't to be modern. It's to make Tuesday morning less interesting.</h2>
+            <p class="attr">— Boring infrastructure is the best infrastructure.</p>
+          </div>
+        </div>
+        <aside class="notes">
+          The deck's thesis. "It lets you sleep through the night and walk into Tuesday morning with no surprises."
+        </aside>
+      </section>
+
+      <!-- 42. Rock Agile (subtle) -->
+      <section>
+        <div class="v-slide v-content">
+          <div class="content">
+            <p class="label">If you want to talk further</p>
+            <h2>Call us if you want some help with it.</h2>
+            <p class="body">If you decide there's something here worth exploring, we're around. We've helped other teams scope a first step that's small, reversible, and educational - usually starting with one service that's safe to learn on.</p>
+            <p class="body secondary">No follow-up pressure. If you decide it's not the right time, that's a fine answer too.</p>
+          </div>
+        </div>
+        <aside class="notes">
+          Land light, not heavy. Pure low-pressure. "No follow-up pressure" tells them you're not going to chase. That posture is the most credible one for a guarded audience.
+        </aside>
+      </section>
+
+      <!-- 43. Closing -->
+      <section>
+        <div class="v-slide v-closing grid">
+          <div class="content">
+            <p class="label">Closing</p>
+            <h1>Questions, pushback, war stories.</h1>
+            <p>Nothing is off-limits. The point was to make sure you have enough to decide what's worth exploring next - or to decide it isn't. Both are valid answers.</p>
+          </div>
+          <div class="brand-footer">
+            <div class="brand-left">
+              <img class="logo" src="../../../build-system/assets/logo-ra-wordmark-light.svg" alt="Rock Agile">
+              <span class="brand-meta">Back-Office &amp; ERP Specialists</span>
+            </div>
+            <a class="url" href="https://rockagile.io">rockagile.io</a>
+          </div>
+        </div>
+        <aside class="notes">
+          Open the floor. Step away from the laptop. If silence: "what part of this concerned you most?" or "what's the first objection that comes to mind?" The Rock Agile mark and URL are sitting at the bottom of the slide, low-key. Don't point at it; just let it be there as the deck ends.
+        </aside>
+      </section>
+
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.0.4/dist/reveal.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.0.4/plugin/notes/notes.js"></script>
+  <script>
+    Reveal.initialize({
+      width: 1280, height: 720, margin: 0,
+      minScale: 0.2, maxScale: 2.0,
+      hash: true, controls: true, progress: true,
+      transition: 'fade', transitionSpeed: 'default',
+      plugins: [ RevealNotes ]
+    });
+  </script>
+</body>
+</html>
